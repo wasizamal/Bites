@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bites - Remix: Restaurant_1.0</title>
+    <!-- Tailwind CSS 4 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Enabled dark mode support
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#F3A73E',
+                        'primary-hover': '#E0942E',
+                        'text-primary': '#1A1A1A',
+                        'text-secondary': '#757575',
+                        'bg-main': '#FCF9F4',
+                        'bg-cream': '#FFFDF8',
+                        'bg-beige': '#FFF3E5',
+                        // Dark mode palettes
+                        'dark-bg': '#0F172A',
+                        'dark-surface': '#1E293B',
+                    },
+                    fontFamily: {
+                        sans: ["Poppins", "sans-serif"],
+                        heading: ["Fredoka", "sans-serif"],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+            overflow-x: hidden;
+            /* Allow custom cursor on desktop */
+            cursor: none; 
+        }
+        @media (max-width: 1024px) { body { cursor: auto; } }
+        
+        h1, h2, h3, h4, h5, h6 { 
+            font-family: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .modal-active { overflow: hidden; }
+        .drawer-open { transform: translateX(0); }
+        .drawer-closed { transform: translateX(100%); }
+
+        /* =========================================
+           Mind-Blowing Preloader Animations
+           ========================================= */
+        
+        .burger-ingredient {
+            opacity: 0;
+            transform: translateY(-50vh) scale(1.2);
+            animation: dropIngredient 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        
+        @keyframes dropIngredient {
+            0% { transform: translateY(-30vh) scale(1.2); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        #burger-stack {
+            animation: squashAndVanish 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation-delay: 1.35s; /* Timed perfectly with top bun landing */
+        }
+
+        @keyframes squashAndVanish {
+            0% { transform: scale(1, 1); opacity: 1; filter: blur(0); }
+            15% { transform: scale(1.2, 0.8) translateY(15px); opacity: 1; filter: blur(0); } /* Heavy squash */
+            100% { transform: scale(0.4) translateY(-80px); opacity: 0; filter: blur(15px); } /* Float back and vanish */
+        }
+
+        .loader-text {
+            animation: textEruptFront 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, glowPulse 2s ease-in-out infinite alternate;
+            animation-delay: 1.5s, 2.5s; /* Text erupts right as burger bounces back */
+        }
+
+        @keyframes textEruptFront {
+            0% { transform: scale(0.3) translateY(80px); opacity: 0; filter: blur(10px); }
+            60% { transform: scale(1.1) translateY(-10px); opacity: 1; filter: blur(0px); }
+            100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0px); }
+        }
+
+        @keyframes glowPulse {
+            0% { text-shadow: 0 10px 30px rgba(243, 167, 62, 0.2); }
+            100% { text-shadow: 0 10px 50px rgba(243, 167, 62, 0.6); }
+        }
+
+        .loader-progress-track {
+            animation: fadeInProgress 0.5s ease-out forwards;
+            animation-delay: 2.0s;
+        }
+        .loader-progress-bar {
+            animation: fillProgress 1s cubic-bezier(0.85, 0, 0.15, 1) forwards;
+            animation-delay: 2.2s;
+        }
+
+        @keyframes fadeInProgress { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fillProgress { from { width: 0%; } to { width: 100%; } }
+
+        /* =========================================
+           Advanced Modern Animations & Styling
+           ========================================= */
+        
+        /* Custom Cursor */
+        #custom-cursor {
+            transition: width 0.3s, height 0.3s, background-color 0.3s, transform 0.1s ease-out;
+            transform: translate(-50%, -50%);
+        }
+        .cursor-hover { width: 60px !important; height: 60px !important; background-color: rgba(243, 167, 62, 0.2) !important; border: 2px solid #F3A73E; mix-blend-mode: normal !important; }
+
+        /* Smooth Scroll Reveal Classes */
+        .reveal-up { opacity: 0; transform: translateY(50px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-left { opacity: 0; transform: translateX(-50px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-right { opacity: 0; transform: translateX(50px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-scale { opacity: 0; transform: scale(0.85); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-active { opacity: 1; transform: translate(0) scale(1); }
+
+        /* Staggered Text Slide Up */
+        .reveal-slide-up {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100%);
+            animation: slideUpText 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUpText {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Marquee Scrolling */
+        .marquee-container {
+            display: flex;
+            width: 200%;
+            animation: marquee 20s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Floating & Spinning */
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        .animate-float-delayed { animation: float 4s ease-in-out 2s infinite; }
+        
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin-slow 25s linear infinite; }
+
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-down { animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes badgePop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+        /* Fluid Modal & Overlay Animations */
+        #reservation-modal > div:nth-child(2) {
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: scale(0.9) translateY(40px);
+            opacity: 0;
+        }
+        #reservation-modal.modal-open > div:nth-child(2) {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        #reservation-modal > div:nth-child(1) {
+            transition: opacity 0.8s ease-out;
+            opacity: 0;
+        }
+        #reservation-modal.modal-open > div:nth-child(1) {
+            opacity: 1;
+        }
+
+        /* Hide elements on hover to let magnetic interactions shine */
+        .magnetic { will-change: transform; }
+
+        /* Custom Animated Theme Scrollbar */
+        .theme-scrollbar {
+            overflow-x: auto;
+            overflow-y: hidden; /* strictly removes top-and-bottom scrollbars */
+            scrollbar-width: thin;
+            scrollbar-color: #F3A73E transparent;
+        }
+        .theme-scrollbar::-webkit-scrollbar {
+            height: 10px;
+        }
+        .theme-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .theme-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #F3A73E;
+            border-radius: 20px;
+            border: 3px solid transparent;
+            background-clip: content-box;
+            transition: background-color 0.3s ease;
+        }
+        .theme-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: #E0942E;
+        }
+
+        /* Magnetic Scroll Snapping */
+        .snap-container {
+            scroll-snap-type: x proximity;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch; /* smooth momentum scrolling on iOS */
+            scroll-padding-inline: 1rem;
+        }
+        .snap-item {
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+        }
+    </style>
+</head>
+<!-- Initial state is overflow-hidden to lock scrolling during preloader -->
+<body class="bg-bg-main text-text-secondary dark:bg-dark-bg dark:text-gray-400 transition-colors duration-500 selection:bg-primary/30 overflow-hidden">
+
+    <!-- Spectacular Preloader -->
+    <div id="preloader" class="fixed inset-0 z-[10000] bg-bg-main dark:bg-dark-bg flex flex-col items-center justify-center transition-transform duration-[1.2s] ease-[cubic-bezier(0.76,0,0.24,1)] origin-top">
+        
+        <!-- Massive Text erupting from front -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none mt-12 z-20">
+            <h1 class="text-[5rem] md:text-[8rem] lg:text-[10rem] font-heading font-bold text-primary loader-text opacity-0 tracking-tighter">Bites</h1>
+        </div>
+
+        <!-- Burger Stacking Assembly (Fixed gaps, noclipping, and missing ingredients) -->
+        <div class="relative z-10 flex flex-col items-center justify-center" id="burger-stack">
+            <!-- Top Bun -->
+            <div class="burger-ingredient w-[100px] h-[45px] bg-[#E89E46] rounded-t-[40px] shadow-[inset_0_-5px_10px_rgba(0,0,0,0.15)] z-[6]" style="animation-delay: 0.75s;"></div>
+            <!-- Tomato -->
+            <div class="burger-ingredient w-[90px] h-[12px] bg-[#E23D28] rounded-full shadow-sm z-[5] -mt-1" style="animation-delay: 0.6s;"></div>
+            <!-- Lettuce -->
+            <div class="burger-ingredient w-[110px] h-[14px] bg-[#7BC043] shadow-sm z-[4] -mt-1" style="animation-delay: 0.45s; border-radius: 10px 50px 20px 40px;"></div>
+            <!-- Cheese -->
+            <div class="burger-ingredient w-[105px] h-[8px] bg-[#F6C624] shadow-sm z-[3] -mt-1 rounded-sm" style="animation-delay: 0.3s;"></div>
+            <!-- Patty -->
+            <div class="burger-ingredient w-[100px] h-[24px] bg-[#653310] rounded-[12px] shadow-md z-[2] -mt-1" style="animation-delay: 0.15s;"></div>
+            <!-- Bottom Bun -->
+            <div class="burger-ingredient w-[100px] h-[30px] bg-[#E89E46] rounded-b-[20px] shadow-[inset_0_5px_10px_rgba(0,0,0,0.15)] z-[1] -mt-1" style="animation-delay: 0s;"></div>
+        </div>
+
+        <!-- Progress Track -->
+        <div class="absolute bottom-20 flex flex-col items-center opacity-0 loader-progress-track">
+            <span class="text-xs font-bold uppercase tracking-widest text-primary mb-3">Cooking up something special...</span>
+            <div class="overflow-hidden rounded-full h-1.5 w-48 bg-orange-100 dark:bg-gray-800">
+                <div class="h-full bg-primary loader-progress-bar w-0 rounded-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor" class="hidden lg:block fixed top-0 left-0 w-4 h-4 bg-primary rounded-full pointer-events-none z-[9999] mix-blend-difference"></div>
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-bg-main/80 dark:bg-dark-bg/80 backdrop-blur-xl py-4 px-4 sm:px-8 md:px-16 lg:px-24 flex justify-between items-center border-b border-gray-100 dark:border-gray-800 animate-slide-down transition-colors duration-500">
+        <div class="flex items-center gap-2 cursor-pointer group interactive" onclick="goToPage('home')">
+            <div class="w-10 h-10 text-primary group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">
+                <svg width="100%" height="100%" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.134 2 5 5.134 5 9V10H19V9C19 5.134 15.866 2 12 2Z" fill="#F3A73E"/>
+                    <path d="M4 12C4 11.447 4.447 11 5 11H19C19.552 11 20 11.447 20 12C20 12.552 19.552 13 19 13H5C4.447 13 4 12.552 4 12Z" fill="#8B4513"/>
+                    <path d="M5 14H19V17C19 19.209 17.209 21 15 21H9C6.79 21 5 19.209 5 17V14Z" fill="#F3A73E"/>
+                </svg>
+            </div>
+            <span class="text-2xl font-heading font-bold text-text-primary dark:text-white transition-colors">Bites</span>
+        </div>
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#about-section" class="interactive text-sm font-medium hover:text-primary transition-colors hover:-translate-y-0.5 duration-300 transform">About Us</a>
+            <a href="#menu-section" class="interactive text-sm font-medium hover:text-primary transition-colors hover:-translate-y-0.5 duration-300 transform">Menu</a>
+            <a href="#reviews-section" class="interactive text-sm font-medium hover:text-primary transition-colors hover:-translate-y-0.5 duration-300 transform">Reviews</a>
+            <a href="#" class="interactive text-sm font-medium hover:text-primary transition-colors hover:-translate-y-0.5 duration-300 transform">Blog</a>
+            <a href="javascript:goToPage('contact')" class="interactive text-sm font-medium hover:text-primary transition-colors hover:-translate-y-0.5 duration-300 transform">Contacts</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- Dark Mode Toggle -->
+            <button onclick="toggleDarkMode()" class="interactive w-10 h-10 rounded-full flex items-center justify-center text-text-primary dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                <i data-lucide="moon" id="theme-icon" class="w-5 h-5"></i>
+            </button>
+            <button onclick="toggleCart(true)" class="magnetic interactive w-10 h-10 rounded-full bg-white dark:bg-dark-surface shadow-sm flex items-center justify-center relative border border-gray-100 dark:border-gray-700 hover:bg-gray-50 transition-all duration-300">
+                <i data-lucide="shopping-bag" class="w-5 h-5 dark:text-white"></i>
+                <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-primary text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white dark:border-dark-surface animate-[badgePop_0.4s_cubic-bezier(0.34,1.56,0.64,1)]">0</span>
+            </button>
+            <button onclick="toggleModal('reservation-modal', true)" class="magnetic interactive hidden md:flex bg-primary text-white rounded-full px-6 py-2.5 font-medium hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all duration-300">Reserve Table</button>
+            <button class="interactive md:hidden w-10 h-10 rounded-full flex items-center justify-center bg-white dark:bg-dark-surface border border-gray-100 dark:border-gray-700" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" id="menu-icon" class="dark:text-white"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden fixed inset-x-0 top-[73px] z-40 bg-white dark:bg-dark-surface border-b border-gray-100 dark:border-gray-800 shadow-xl py-6 px-8 flex flex-col gap-4 font-medium animate-[slideDown_0.3s_ease-out] transition-colors duration-500">
+        <a href="#about-section" onclick="toggleMobileMenu()" class="dark:text-white">About Us</a>
+        <a href="#menu-section" onclick="toggleMobileMenu()" class="dark:text-white">Menu</a>
+        <a href="#reviews-section" onclick="toggleMobileMenu()" class="dark:text-white">Reviews</a>
+        <a href="#" onclick="toggleMobileMenu()" class="dark:text-white">Blog</a>
+        <a href="javascript:goToPage('contact')" onclick="toggleMobileMenu()" class="dark:text-white">Contacts</a>
+        <button onclick="toggleModal('reservation-modal', true); toggleMobileMenu();" class="w-full bg-primary text-white rounded-full py-3.5 mt-2 active:scale-95 transition-transform">Reserve Table</button>
+    </div>
+
+    <!-- Main Content Area with Page Transition wrapper -->
+    <main id="main-content" class="transition-opacity duration-500 opacity-100">
+        <!-- Home Page Content -->
+        <div id="home-page">
+            <!-- Hero -->
+            <section class="relative px-8 md:px-16 lg:px-24 pt-12 pb-24 flex flex-col lg:flex-row items-center overflow-hidden min-h-[calc(100vh-80px)] text-left">
+                <!-- Ambient Glow Behind Hero -->
+                <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 dark:bg-primary/5 blur-[120px] rounded-full z-0 pointer-events-none" data-parallax="0.2"></div>
+
+                <div class="lg:w-1/2 z-10" data-parallax="0.1">
+                    <!-- Oversized & Staggered Typography -->
+                    <h1 class="text-6xl lg:text-[5.5rem] text-text-primary dark:text-white font-bold leading-[1.1] tracking-tight mb-6">
+                        <span class="block overflow-hidden pb-2"><span class="reveal-slide-up" style="animation-delay: 100ms;">We Serve The Taste</span></span>
+                        <span class="block overflow-hidden"><span class="reveal-slide-up flex items-center gap-4" style="animation-delay: 300ms;">You Love <span class="inline-block animate-float text-5xl lg:text-7xl">😋</span></span></span>
+                    </h1>
+                    <p class="text-sm lg:text-lg mb-10 max-w-lg leading-relaxed text-text-secondary dark:text-gray-400 reveal-left" style="transition-delay: 500ms;">This is a type of restaurant which typically serves food and drinks, in addition to light refreshments such as baked goods or snacks.</p>
+                    <div class="flex flex-wrap gap-4 reveal-left" style="transition-delay: 600ms;">
+                        <a href="#menu-section" class="magnetic interactive bg-primary text-white rounded-full px-10 py-4 font-medium hover:bg-primary-hover shadow-xl shadow-primary/20 transition-all duration-300">Explore Food</a>
+                        <button class="magnetic interactive bg-white dark:bg-dark-surface dark:text-white text-text-primary border border-gray-200 dark:border-gray-700 rounded-full px-10 py-4 font-medium flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 group">
+                            <i data-lucide="search" class="w-5 h-5 text-primary group-hover:scale-110 transition-transform"></i> Find Dish
+                        </button>
+                    </div>
+                </div>
+                <!-- 3D Tilting Hero Image -->
+                <div class="lg:w-1/2 relative mt-16 lg:mt-0 flex justify-center reveal-scale z-10" style="transition-delay: 400ms; perspective: 1000px;">
+                    <div id="hero-3d-wrapper" class="relative w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] transition-transform duration-200 ease-out preserve-3d">
+                        <div class="w-full h-full rounded-full border-8 border-white dark:border-dark-surface shadow-2xl bg-white dark:bg-dark-surface">
+                            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover rounded-full animate-spin-slow" />
+                        </div>
+                        
+                        <!-- Advanced Glassmorphism Orbits -->
+                        <div class="absolute top-10 -right-4 lg:right-10 bg-white/70 dark:bg-dark-surface/70 backdrop-blur-xl px-6 py-3 rounded-2xl shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] border border-white/40 dark:border-white/10 flex items-center gap-3 z-20 animate-float translate-z-50">
+                            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl">🥗</div>
+                            <div>
+                                <p class="font-bold text-sm text-text-primary dark:text-white">Fresh</p>
+                                <p class="text-xs text-text-secondary dark:text-gray-400">Dishes</p>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-10 -left-4 lg:left-10 bg-white/70 dark:bg-dark-surface/70 backdrop-blur-xl px-6 py-3 rounded-2xl shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] border border-white/40 dark:border-white/10 flex items-center gap-3 z-20 animate-float-delayed translate-z-50">
+                            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl">🍹</div>
+                            <div>
+                                <p class="font-bold text-sm text-text-primary dark:text-white">Cold</p>
+                                <p class="text-xs text-text-secondary dark:text-gray-400">Drinks</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Marquee Infinite Scroll (Featured Brands/Tags) -->
+            <div class="w-full overflow-hidden bg-bg-beige/50 dark:bg-dark-surface/30 py-6 border-y border-gray-100 dark:border-gray-800">
+                <div class="marquee-container flex items-center text-2xl lg:text-3xl font-heading font-bold text-text-primary/20 dark:text-white/10 whitespace-nowrap gap-16">
+                    <span>🔥 BEST QUALITY FOOD</span>
+                    <span>🌟 AWARD WINNING CHEFS</span>
+                    <span>⚡ FAST DELIVERY</span>
+                    <span>🥗 FRESH INGREDIENTS</span>
+                    <span>🔥 BEST QUALITY FOOD</span>
+                    <span>🌟 AWARD WINNING CHEFS</span>
+                    <span>⚡ FAST DELIVERY</span>
+                    <span>🥗 FRESH INGREDIENTS</span>
+                </div>
+            </div>
+
+            <!-- Popular Dishes Carousel -->
+            <section class="px-8 md:px-16 lg:px-24 py-20 relative z-10">
+                <div class="flex justify-between items-end mb-10 reveal-up">
+                    <h2 class="text-4xl lg:text-5xl font-bold text-text-primary dark:text-white tracking-tight">Popular Dishes</h2>
+                    <div class="flex gap-3">
+                        <button onclick="scrollCarousel('popular-grid', -1)" class="magnetic interactive w-12 h-12 rounded-full border border-gray-200 dark:border-gray-700 flex items-center justify-center text-text-primary dark:text-white hover:bg-primary hover:text-white hover:border-primary transition-all duration-300"><i data-lucide="arrow-left"></i></button>
+                        <button onclick="scrollCarousel('popular-grid', 1)" class="magnetic interactive w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary-hover shadow-lg transition-all duration-300"><i data-lucide="arrow-right"></i></button>
+                    </div>
+                </div>
+                <div id="popular-grid" class="flex gap-8 theme-scrollbar snap-container pb-10 pt-6 -mt-6 scroll-smooth px-2">
+                    <!-- Dishes injected dynamically -->
+                </div>
+            </section>
+
+            <!-- Bento Box About Section (Replaced standard grid) -->
+            <section id="about-section" class="px-8 md:px-16 lg:px-24 py-24 flex flex-col lg:flex-row items-center gap-16 lg:gap-20 text-left relative z-10">
+                <div class="lg:w-1/2 relative reveal-scale w-full" data-parallax="0.05">
+                    <!-- Image Integration with rounded masking -->
+                    <div class="relative w-full aspect-square rounded-[3rem] overflow-hidden rotate-2 hover:rotate-0 transition-transform duration-700 shadow-2xl border-8 border-white dark:border-dark-surface bg-gray-100 dark:bg-gray-800 group">
+                        <img src="https://images.unsplash.com/photo-1611765083444-a3ce30f1c885?q=80&w=1064" alt="About Bites" class="w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-1000" />
+                        <div class="absolute inset-0 bg-black/10 dark:bg-black/30 transition-opacity duration-500 group-hover:opacity-0"></div>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 reveal-right" data-parallax="0.1">
+                    <h2 class="text-4xl lg:text-5xl font-bold leading-tight mb-10 text-text-primary dark:text-white tracking-tight">We Are More Than<br>Multiple Services</h2>
+                    
+                    <!-- Modern Bento Box Layout -->
+                    <div class="grid grid-cols-2 gap-4 h-full">
+                        <!-- Main Feature Box -->
+                        <div class="col-span-2 sm:col-span-1 bg-white dark:bg-dark-surface rounded-[2rem] p-8 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col justify-center text-left group hover:-translate-y-2 hover:shadow-xl transition-all duration-300">
+                            <div class="w-14 h-14 rounded-2xl bg-orange-50 dark:bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300"><i data-lucide="file-text"></i></div>
+                            <h3 class="font-bold text-xl text-text-primary dark:text-white mb-2">Online Order</h3>
+                            <p class="text-sm text-text-secondary dark:text-gray-400">Seamlessly order your favorite meals with just a few taps.</p>
+                        </div>
+                        
+                        <!-- Stacked Small Boxes -->
+                        <div class="col-span-2 sm:col-span-1 grid grid-rows-2 gap-4">
+                            <div onclick="toggleModal('reservation-modal', true)" class="interactive magnetic cursor-pointer bg-primary rounded-[2rem] p-6 shadow-md flex flex-col justify-center group hover:-translate-y-1 hover:shadow-lg transition-all duration-300 overflow-hidden relative">
+                                <div class="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
+                                <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white mb-3"><i data-lucide="clock" class="w-5 h-5"></i></div>
+                                <h3 class="font-bold text-white">Pre-Reservation</h3>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-bg-beige dark:bg-dark-surface rounded-3xl p-4 shadow-sm border border-orange-50 dark:border-gray-800 flex flex-col items-center justify-center text-center group hover:-translate-y-1 transition-all duration-300">
+                                    <i data-lucide="phone" class="text-primary mb-2"></i>
+                                    <span class="font-bold text-xs dark:text-white">24/7 Service</span>
+                                </div>
+                                <div class="bg-bg-beige dark:bg-dark-surface rounded-3xl p-4 shadow-sm border border-orange-50 dark:border-gray-800 flex flex-col items-center justify-center text-center group hover:-translate-y-1 transition-all duration-300">
+                                    <i data-lucide="chef-hat" class="text-primary mb-2"></i>
+                                    <span class="font-bold text-xs dark:text-white">Super Chefs</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu Pack -->
+            <section id="menu-section" class="px-8 md:px-16 lg:px-24 py-24 bg-bg-beige/30 dark:bg-dark-surface/20 transition-colors duration-500">
+                <h2 class="text-4xl lg:text-5xl font-bold text-center mb-10 text-text-primary dark:text-white tracking-tight reveal-up">Our Regular Menu Pack</h2>
+                <div class="flex flex-wrap justify-center gap-3 mb-16 reveal-up" style="transition-delay: 100ms;" id="category-filters">
+                    <button onclick="filterMenu('Special Foods')" class="interactive filter-btn active py-3 px-8 rounded-full font-bold text-sm bg-primary text-white shadow-lg hover:-translate-y-1 transition-all duration-300">Special Foods</button>
+                    <button onclick="filterMenu('Mexican')" class="interactive filter-btn py-3 px-8 rounded-full font-bold text-sm bg-white dark:bg-dark-surface border border-gray-100 dark:border-gray-800 text-text-primary dark:text-white hover:border-primary transition-all duration-300">Mexican</button>
+                    <button onclick="filterMenu('Italian')" class="interactive filter-btn py-3 px-8 rounded-full font-bold text-sm bg-white dark:bg-dark-surface border border-gray-100 dark:border-gray-800 text-text-primary dark:text-white hover:border-primary transition-all duration-300">Italian</button>
+                    <button onclick="filterMenu('Japanese')" class="interactive filter-btn py-3 px-8 rounded-full font-bold text-sm bg-white dark:bg-dark-surface border border-gray-100 dark:border-gray-800 text-text-primary dark:text-white hover:border-primary transition-all duration-300">Japanese</button>
+                    <button onclick="filterMenu('Drinks')" class="interactive filter-btn py-3 px-8 rounded-full font-bold text-sm bg-white dark:bg-dark-surface border border-gray-100 dark:border-gray-800 text-text-primary dark:text-white hover:border-primary transition-all duration-300">Drinks</button>
+                </div>
+                <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 gap-y-12 pt-4">
+                    <!-- Dynamic menu items injected here -->
+                </div>
+            </section>
+
+            <!-- Testimonials Carousel -->
+            <section id="reviews-section" class="px-8 md:px-16 lg:px-24 py-24 relative z-10">
+                <div class="flex justify-between items-end mb-10 reveal-up">
+                    <h2 class="text-4xl lg:text-5xl font-bold text-text-primary dark:text-white tracking-tight">What Customer Says?</h2>
+                    <div class="flex gap-3">
+                        <button onclick="scrollCarousel('reviews-grid', -1)" class="magnetic interactive w-12 h-12 rounded-full border border-gray-200 dark:border-gray-700 flex items-center justify-center text-text-primary dark:text-white hover:bg-primary hover:text-white transition-all duration-300"><i data-lucide="arrow-left"></i></button>
+                        <button onclick="scrollCarousel('reviews-grid', 1)" class="magnetic interactive w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary-hover shadow-lg transition-all duration-300"><i data-lucide="arrow-right"></i></button>
+                    </div>
+                </div>
+                <div id="reviews-grid" class="flex gap-8 theme-scrollbar snap-container pb-10 pt-6 -mt-6 scroll-smooth px-2">
+                    <!-- Reviews injected here dynamically -->
+                </div>
+            </section>
+
+            <!-- Chefs Section -->
+            <section class="px-8 md:px-16 lg:px-24 py-24 bg-bg-beige/30 dark:bg-dark-surface/20 transition-colors duration-500">
+                <div class="text-center mb-16 reveal-up">
+                    <h2 class="text-4xl lg:text-5xl font-bold mb-4 text-text-primary dark:text-white tracking-tight">Meet Our Special Chefs</h2>
+                    <p class="text-text-secondary dark:text-gray-400 max-w-lg mx-auto">Our world-class culinary masters and creators of your favorite flavors.</p>
+                </div>
+                <div id="chefs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pt-4">
+                    <!-- Chefs injected here dynamically -->
+                </div>
+            </section>
+
+            <!-- App Promo Section -->
+            <section class="px-8 md:px-16 lg:px-24 py-24 bg-white dark:bg-dark-bg transition-colors duration-500 overflow-hidden">
+                <div class="bg-primary rounded-[3rem] p-12 lg:p-20 flex flex-col lg:flex-row items-center gap-16 text-white relative reveal-scale overflow-hidden">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
+                    
+                    <div class="lg:w-1/2 text-left relative z-10 reveal-left" style="transition-delay: 200ms;">
+                        <h2 class="text-4xl lg:text-6xl font-bold mb-6 tracking-tight leading-tight">Never Feel Hungry! Download App</h2>
+                        <p class="text-white/80 mb-10 text-lg">Enjoy seamless ordering, exclusive rewards, and real-time tracking of your favorite meals.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="magnetic interactive bg-white text-text-primary px-8 py-4 rounded-2xl flex items-center gap-3 font-bold hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                                <i data-lucide="apple" class="w-6 h-6"></i> App Store
+                            </button>
+                            <button class="magnetic interactive bg-text-primary dark:bg-black text-white px-8 py-4 rounded-2xl flex items-center gap-3 font-bold hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-white/10">
+                                <i data-lucide="play" class="w-6 h-6"></i> Play Store
+                            </button>
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2 relative flex justify-center reveal-up z-10" style="transition-delay: 400ms;">
+                        <div class="w-[280px] h-[580px] bg-text-primary dark:bg-black rounded-[3.5rem] p-4 shadow-2xl border-[8px] border-text-primary/50 dark:border-gray-800 relative hover:-translate-y-4 transition-transform duration-700">
+                            <div class="w-full h-full bg-white dark:bg-dark-surface rounded-[2.5rem] overflow-hidden relative">
+                                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover opacity-20 blur-md">
+                                <div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center backdrop-blur-sm">
+                                    <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6 text-primary animate-float"><i data-lucide="utensils" class="w-10 h-10"></i></div>
+                                    <h3 class="text-text-primary dark:text-white font-bold text-xl mb-2">Bites App</h3>
+                                    <p class="text-text-secondary dark:text-gray-300 text-xs font-medium bg-white/50 dark:bg-black/50 px-4 py-2 rounded-full backdrop-blur-md">Ordering made simple.</p>
+                                </div>
+                            </div>
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-text-primary dark:bg-black rounded-b-2xl"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Contact Page Content (Hidden) -->
+        <div id="contact-page" class="hidden">
+            <div class="px-8 md:px-16 lg:px-24 py-16 text-left">
+                <h1 class="text-4xl lg:text-5xl font-bold text-center mb-16 text-text-primary dark:text-white reveal-up">Contact Us</h1>
+                <div class="max-w-5xl mx-auto flex flex-col lg:flex-row gap-16 items-start">
+                    <div class="w-full lg:w-1/2 rounded-[3rem] overflow-hidden h-[500px] shadow-lg bg-gray-100 dark:bg-gray-800 reveal-right hover:shadow-2xl transition-shadow duration-500 border-8 border-white dark:border-dark-surface">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover opacity-80 hover:opacity-100 hover:scale-105 transition-all duration-700 grayscale hover:grayscale-0" />
+                    </div>
+                    <div class="w-full lg:w-1/2 flex flex-col gap-10 reveal-left" style="transition-delay: 200ms;">
+                        <div class="flex flex-col gap-6 bg-white dark:bg-dark-surface p-8 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-800">
+                            <div class="flex items-center gap-6 group cursor-default">
+                                <div class="w-14 h-14 rounded-2xl bg-orange-50 dark:bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300"><i data-lucide="phone"></i></div>
+                                <div>
+                                    <p class="text-xs text-text-secondary dark:text-gray-400 mb-1 uppercase tracking-wider font-bold">Call Us</p>
+                                    <span class="font-bold text-text-primary dark:text-white text-lg">(012) 345-6789</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-px bg-gray-100 dark:bg-gray-800"></div>
+                            <div class="flex items-center gap-6 group cursor-default">
+                                <div class="w-14 h-14 rounded-2xl bg-orange-50 dark:bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300"><i data-lucide="mail"></i></div>
+                                <div>
+                                    <p class="text-xs text-text-secondary dark:text-gray-400 mb-1 uppercase tracking-wider font-bold">Email Us</p>
+                                    <span class="font-bold text-text-primary dark:text-white text-lg">info@bites.com</span>
+                                </div>
+                            </div>
+                        </div>
+                        <form id="contact-form" class="flex flex-col gap-4">
+                            <input type="text" placeholder="Your Name" class="interactive p-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-surface dark:text-white rounded-2xl outline-primary focus:shadow-lg transition-shadow">
+                            <input type="email" placeholder="Your Email" class="interactive p-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-surface dark:text-white rounded-2xl outline-primary focus:shadow-lg transition-shadow">
+                            <textarea placeholder="Your Message" rows="4" class="interactive p-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-surface dark:text-white rounded-2xl outline-primary focus:shadow-lg transition-shadow"></textarea>
+                            <button type="submit" class="magnetic interactive bg-primary text-white py-4 rounded-2xl font-bold hover:bg-primary-hover hover:shadow-xl transition-all duration-300 mt-2">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="px-8 md:px-16 lg:px-24 py-20 border-t border-gray-200 dark:border-gray-800 bg-bg-main dark:bg-dark-bg transition-colors duration-500 text-left reveal-up">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+            <div>
+                <div class="text-2xl font-heading font-bold mb-6 text-text-primary dark:text-white">Bites</div>
+                <p class="text-sm dark:text-gray-400">Serving taste and quality since 2010.</p>
+                <div class="flex gap-4 mt-6">
+                    <div class="interactive w-10 h-10 flex items-center justify-center border border-gray-300 dark:border-gray-700 rounded-full text-text-primary dark:text-white hover:border-primary hover:text-primary hover:bg-orange-50 dark:hover:bg-primary/10 transition-all duration-300 cursor-pointer"><i data-lucide="facebook" class="w-4 h-4"></i></div>
+                    <div class="interactive w-10 h-10 flex items-center justify-center border border-gray-300 dark:border-gray-700 rounded-full text-text-primary dark:text-white hover:border-primary hover:text-primary hover:bg-orange-50 dark:hover:bg-primary/10 transition-all duration-300 cursor-pointer"><i data-lucide="instagram" class="w-4 h-4"></i></div>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-text-primary dark:text-white">Services</h4>
+                <ul class="text-sm space-y-3 dark:text-gray-400">
+                    <li class="interactive hover:text-primary hover:translate-x-1 transition-transform cursor-pointer">Online Order</li>
+                    <li class="interactive hover:text-primary hover:translate-x-1 transition-transform cursor-pointer">Table Booking</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-text-primary dark:text-white">Help</h4>
+                <ul class="text-sm space-y-3 dark:text-gray-400">
+                    <li class="interactive hover:text-primary hover:translate-x-1 transition-transform cursor-pointer">Contact</li>
+                    <li class="interactive hover:text-primary hover:translate-x-1 transition-transform cursor-pointer">FAQ</li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div id="cart-drawer-overlay" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm transition-opacity duration-[800ms] opacity-0 pointer-events-none" onclick="toggleCart(false)"></div>
+    <div id="cart-drawer" class="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-dark-surface z-[101] shadow-2xl transition-transform duration-[800ms] ease-[cubic-bezier(0.19,1,0.22,1)] drawer-closed flex flex-col text-left">
+        <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
+            <h2 class="text-2xl font-bold flex items-center gap-2 dark:text-white"><i data-lucide="shopping-bag" class="text-primary"></i> Your Cart</h2>
+            <button onclick="toggleCart(false)" class="interactive w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center dark:text-white hover:bg-gray-200 hover:rotate-90 transition-all duration-300"><i data-lucide="x"></i></button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+            <!-- Items injected here -->
+        </div>
+        <div id="cart-footer" class="hidden p-6 border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-dark-surface">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-gray-500 dark:text-gray-400 font-medium">Total Amount</span>
+                <span class="text-3xl font-bold text-text-primary dark:text-white" id="cart-total">$0.00</span>
+            </div>
+            <button onclick="alert('Proceeding to checkout!')" class="magnetic interactive w-full bg-primary text-white py-4 rounded-xl font-bold text-lg hover:bg-primary-hover hover:shadow-xl active:scale-95 transition-all duration-300">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="reservation-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="toggleModal('reservation-modal', false)"></div>
+        <div class="relative bg-white dark:bg-dark-surface rounded-3xl p-8 max-w-md w-full shadow-2xl text-left border border-white/10">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold dark:text-white">Reserve a Table</h2>
+                <button onclick="toggleModal('reservation-modal', false)" class="interactive w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 hover:rotate-90 transition-all duration-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form class="flex flex-col gap-4" id="reservation-form">
+                <input required placeholder="Name" class="interactive p-4 border border-gray-200 dark:border-gray-700 bg-transparent dark:text-white rounded-xl outline-primary focus:shadow-md transition-shadow">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="date" required class="interactive p-4 border border-gray-200 dark:border-gray-700 bg-transparent dark:text-white rounded-xl outline-primary focus:shadow-md transition-shadow">
+                    <input type="time" required class="interactive p-4 border border-gray-200 dark:border-gray-700 bg-transparent dark:text-white rounded-xl outline-primary focus:shadow-md transition-shadow">
+                </div>
+                <select class="interactive p-4 border border-gray-200 dark:border-gray-700 bg-transparent dark:text-white rounded-xl outline-primary focus:shadow-md transition-shadow">
+                    <option class="dark:bg-dark-surface">2 People</option><option class="dark:bg-dark-surface">4 People</option><option class="dark:bg-dark-surface">6 People</option>
+                </select>
+                <button type="submit" class="magnetic interactive bg-primary text-white py-4 rounded-xl font-bold mt-4 shadow-lg hover:bg-primary-hover hover:-translate-y-1 hover:shadow-xl active:scale-95 transition-all duration-300">Confirm</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Data (100% Intact)
+        const allDishes = [
+            { id: 1, category: 'Italian', image: "https://images.unsplash.com/photo-1611270629569-8b357cb88da9?q=80&w=400", title: "Pasta", rating: 5, description: "Unleavened dough boiled in water.", price: "$35.00" },
+            { id: 2, category: 'Italian', image: "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?q=80&w=400", title: "French Fries", rating: 4, description: "Crispy golden cut potatoes.", price: "$15.00" },
+            { id: 3, category: 'Mexican', image: "https://images.unsplash.com/photo-1676300187347-6f60002fd83e?q=80&w=400", title: "Chicken Shawarma", rating: 3, description: "Pita wrap with grilled meats.", price: "$25.00" },
+            { id: 4, category: 'Japanese', image: "https://images.unsplash.com/photo-1574484284002-952d92456975?q=80&w=400", title: "Fish Curry", rating: 5, description: "Spicy curry with tender fish.", price: "$45.00" },
+            { id: 5, category: 'Italian', image: "https://plus.unsplash.com/premium_photo-1677000666741-17c3c57139a2?q=80&w=400", title: "Spaghetti", rating: 5, description: "Classic tomato basil pasta.", price: "$30.00" },
+            { id: 6, category: 'Drinks', image: "https://plus.unsplash.com/premium_photo-1722194069219-16ec49c08625?q=80&w=400", title: "Mojito", rating: 4, description: "Lime and mint refreshment.", price: "$10.00" },
+        ];
+
+        const chefs = [
+            { name: "Savannah Nguyen", img: "https://images.unsplash.com/photo-1581299894007-aaa50297cf16?q=80&w=400" },
+            { name: "Esther Howard", img: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=400&q=80" },
+            { name: "Marvin McKinney", img: "https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&w=400&q=80" },
+            { name: "Albert Flores", img: "https://images.unsplash.com/photo-1722152667178-be659e54bffc?q=80&w=400" },
+        ];
+
+        const testimonials = [
+            { id: 1, text: "The best dining experience I've had in years!", author: "Savannah Nguyen", avatar: "https://i.pravatar.cc/150?img=1" },
+            { id: 2, text: "Unbelievable taste and friendly service.", author: "Darrell Steward", avatar: "https://i.pravatar.cc/150?img=11" },
+        ];
+
+        let cart = [];
+        let currentPage = 'home';
+        let isDarkMode = false;
+
+        /* ========================================================
+           Modern Integrations: Cursor, Parallax, Magnetic, 3D
+           ======================================================== */
+
+        // 1. Custom Cursor Follower
+        const cursor = document.getElementById('custom-cursor');
+        window.addEventListener('mousemove', (e) => {
+            if(window.innerWidth > 1024) {
+                cursor.style.transform = `translate(calc(${e.clientX}px - 50%), calc(${e.clientY}px - 50%))`;
+            }
+        });
+        
+        // Add hover expanding state to interactive elements
+        document.querySelectorAll('.interactive, a, button, input, textarea, select').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('cursor-hover'));
+        });
+
+        // 2. Magnetic Buttons (Ultra Fluid Spring Physics)
+        document.querySelectorAll('.magnetic').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.dataset.x = x * 0.3;
+                btn.dataset.y = y * 0.3;
+                
+                if (!btn.dataset.isDown) {
+                    btn.style.transition = 'transform 0.1s ease-out';
+                    btn.style.transform = `translate(${btn.dataset.x}px, ${btn.dataset.y}px)`;
+                } else {
+                    btn.style.transition = 'transform 0.1s ease-out';
+                    btn.style.transform = `translate(${btn.dataset.x}px, ${btn.dataset.y}px) scale(0.9)`;
+                }
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.dataset.x = 0;
+                btn.dataset.y = 0;
+                btn.dataset.isDown = false;
+                btn.style.transition = 'transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                btn.style.transform = `translate(0px, 0px)`;
+            });
+            btn.addEventListener('mousedown', () => {
+                btn.dataset.isDown = true;
+                btn.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.2)';
+                btn.style.transform = `translate(${btn.dataset.x || 0}px, ${btn.dataset.y || 0}px) scale(0.9)`;
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.dataset.isDown = false;
+                btn.style.transition = 'transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                btn.style.transform = `translate(${btn.dataset.x || 0}px, ${btn.dataset.y || 0}px) scale(1)`;
+            });
+        });
+
+        // 3. 3D Tilt Effect for Hero
+        const heroWrapper = document.getElementById('hero-3d-wrapper');
+        document.addEventListener('mousemove', (e) => {
+            if(!heroWrapper) return;
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+            heroWrapper.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // 4. Parallax Scrolling Depth
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            document.querySelectorAll('[data-parallax]').forEach(el => {
+                const speed = el.getAttribute('data-parallax');
+                el.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+
+        // 5. Dark Mode Toggle
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            
+            if (isDarkMode) {
+                html.classList.add('dark');
+                icon.setAttribute('data-lucide', 'sun');
+            } else {
+                html.classList.remove('dark');
+                icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        }
+
+        // --- Custom Intersection Observer for Reveal Animations ---
+        function initReveal() {
+            const reveals = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right, .reveal-scale');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('reveal-active');
+                        observer.unobserve(entry.target); 
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+            reveals.forEach(el => {
+                if(!el.classList.contains('reveal-active')) observer.observe(el);
+            });
+        }
+
+        /* ========================================================
+           Initialization & Preloader Sequence
+           ======================================================== */
+
+        window.addEventListener('load', () => {
+            // Render content behind the scenes
+            lucide.createIcons();
+            renderDishes('Special Foods');
+            renderPopular();
+            renderReviews();
+            renderChefs();
+            
+            // Mind-Blowing Preloader Sequence
+            setTimeout(() => {
+                const preloader = document.getElementById('preloader');
+                
+                // Lift the curtain
+                preloader.style.transform = 'translateY(-100%)';
+                
+                // Remove scroll lock & trigger reveals once curtain is up
+                setTimeout(() => {
+                    document.body.classList.remove('overflow-hidden');
+                    initReveal();
+                }, 800); // Trigger slightly before the animation fully ends
+                
+            }, 3600); // Wait for the 3.6s sequence (faster, tighter burger drop -> vanish -> erupt -> loading bar) to finish
+        });
+
+        // Advanced Page Transition logic
+        function goToPage(page) {
+            if(currentPage === page) return;
+            const main = document.getElementById('main-content');
+            
+            // Fade out
+            main.style.opacity = '0';
+            
+            setTimeout(() => {
+                currentPage = page;
+                const home = document.getElementById('home-page');
+                const contact = document.getElementById('contact-page');
+                if (page === 'home') {
+                    home.classList.remove('hidden');
+                    contact.classList.add('hidden');
+                } else {
+                    home.classList.add('hidden');
+                    contact.classList.remove('hidden');
+                    window.scrollTo({top: 0, behavior: 'instant'});
+                }
+                
+                // Fade in
+                main.style.opacity = '1';
+                setTimeout(initReveal, 50);
+            }, 500); // Wait for transition duration
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function scrollCarousel(id, direction) {
+            const grid = document.getElementById(id);
+            const item = grid.firstElementChild;
+            if (!item) return;
+            // Calculate scroll amount based on single card width + gap (32px) for snapping alignment
+            const scrollAmount = item.offsetWidth + 32;
+            grid.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        }
+
+        function renderPopular() {
+            const grid = document.getElementById('popular-grid');
+            grid.innerHTML = allDishes.map((dish, index) => createDishCard(dish, index, true)).join('');
+            lucide.createIcons();
+        }
+
+        function renderReviews() {
+            const grid = document.getElementById('reviews-grid');
+            grid.innerHTML = testimonials.map((rev, index) => `
+                <div class="snap-item shrink-0 interactive w-[85vw] md:w-[calc(50%-1rem)] bg-white dark:bg-dark-surface rounded-[2rem] p-8 shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-xl hover:-translate-y-1 transition-all h-full flex flex-col text-left reveal-up" style="transition-delay: ${index * 150}ms">
+                    <p class="text-text-primary dark:text-white text-sm leading-relaxed mb-6 italic">"${rev.text}"</p>
+                    <div class="flex items-center gap-4">
+                        <img src="${rev.avatar}" class="w-12 h-12 rounded-full ring-4 ring-orange-50 dark:ring-gray-800 group-hover:scale-110 transition-transform duration-300">
+                        <span class="font-bold text-text-primary dark:text-white">${rev.author}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderChefs() {
+            const grid = document.getElementById('chefs-grid');
+            grid.innerHTML = chefs.map((chef, index) => `
+                <div class="interactive flex flex-col items-center group reveal-up" style="transition-delay: ${index * 150}ms">
+                    <div class="w-full aspect-[4/5] rounded-[2.5rem] overflow-hidden mb-6 relative shadow-lg">
+                        <img src="${chef.img}" alt="${chef.name}" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-700">
+                        <div class="absolute inset-x-4 bottom-4 bg-white/90 dark:bg-dark-surface/90 backdrop-blur-xl p-4 rounded-2xl shadow-xl translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 border border-white/20 dark:border-white/10">
+                            <h4 class="font-bold text-text-primary dark:text-white text-sm">${chef.name}</h4>
+                            <p class="text-primary text-[10px] font-bold uppercase tracking-widest mt-1">Culinary Master</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterMenu(category) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white', 'shadow-lg', 'dark:bg-primary');
+                btn.classList.add('bg-white', 'text-text-primary', 'dark:bg-dark-surface', 'dark:text-white');
+                if (btn.innerText === category) {
+                    btn.classList.add('bg-primary', 'text-white', 'shadow-lg', 'dark:bg-primary');
+                    btn.classList.remove('bg-white', 'text-text-primary', 'dark:bg-dark-surface', 'dark:text-white');
+                }
+            });
+            renderDishes(category);
+            setTimeout(initReveal, 50); 
+        }
+
+        function renderDishes(category) {
+            const grid = document.getElementById('menu-grid');
+            const filtered = category === 'Special Foods' ? allDishes : allDishes.filter(d => d.category === category);
+            grid.innerHTML = filtered.map((dish, index) => createDishCard(dish, index, false)).join('');
+            lucide.createIcons();
+        }
+
+        function createDishCard(dish, index = 0, isCarousel = false) {
+            const delay = (index % 10) * 100;
+            // Add specific magnetic snap classes only if it's rendered inside a carousel
+            const carouselClasses = isCarousel ? 'snap-item shrink-0 w-[80vw] sm:w-[320px] max-w-[350px]' : 'w-full';
+            
+            return `
+                <div class="${carouselClasses} interactive bg-white dark:bg-dark-surface rounded-[2rem] p-6 shadow-sm hover:shadow-xl border border-gray-100 dark:border-gray-800 flex flex-col items-center group reveal-up transition-all duration-300" style="transition-delay: ${delay}ms">
+                    <div class="overflow-hidden rounded-full mb-4 group-hover:shadow-lg transition-shadow">
+                        <img src="${dish.image}" class="w-32 h-32 rounded-full object-cover group-hover:scale-110 group-hover:rotate-6 transition-transform duration-[800ms] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                    </div>
+                    <h3 class="font-bold text-lg mb-1 text-text-primary dark:text-white">${dish.title}</h3>
+                    <div class="flex gap-1 mb-2 text-primary opacity-80">${'<i data-lucide="star" class="w-3 h-3 fill-primary"></i>'.repeat(dish.rating)}</div>
+                    <p class="text-xs text-text-secondary dark:text-gray-400 truncate w-full mb-4 px-2 text-center">${dish.description}</p>
+                    <div class="flex justify-between items-center w-full mt-auto">
+                        <span class="font-bold text-lg dark:text-white">${dish.price}</span>
+                        <button onclick='addToCart(${dish.id})' class="magnetic interactive rounded-full px-5 py-2 text-xs font-bold bg-primary/10 dark:bg-primary/20 text-primary hover:bg-primary hover:text-white active:scale-95 transition-all duration-300">Add</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCart(open) {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-drawer-overlay');
+            if (open) {
+                overlay.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    drawer.classList.remove('drawer-closed');
+                    drawer.classList.add('drawer-open');
+                    overlay.classList.remove('opacity-0', 'pointer-events-none');
+                    overlay.classList.add('opacity-100');
+                });
+                document.body.classList.add('modal-active');
+            } else {
+                drawer.classList.add('drawer-closed');
+                drawer.classList.remove('drawer-open');
+                overlay.classList.remove('opacity-100');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                }, 800);
+                document.body.classList.remove('modal-active');
+            }
+        }
+
+        function addToCart(id) {
+            const dish = allDishes.find(d => d.id === id);
+            const exists = cart.find(i => i.id === id);
+            if (exists) {
+                exists.quantity++;
+            } else {
+                cart.push({ ...dish, quantity: 1 });
+            }
+            updateCartUI();
+            toggleCart(true);
+        }
+
+        function updateQuantity(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                }
+            }
+            updateCartUI();
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const footer = document.getElementById('cart-footer');
+            const totalEl = document.getElementById('cart-total');
+            const badge = document.getElementById('cart-badge');
+            
+            const count = cart.reduce((acc, i) => acc + i.quantity, 0);
+            badge.innerText = count;
+            badge.classList.toggle('hidden', count === 0);
+
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-center py-10 opacity-50 dark:text-white">Your cart is empty</p>`;
+                footer.classList.add('hidden');
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                const price = parseFloat(item.price.replace('$', ''));
+                total += price * item.quantity;
+                return `
+                    <div class="flex items-center gap-4 bg-gray-50/50 dark:bg-dark-bg p-3 rounded-2xl border border-gray-100 dark:border-gray-800 hover:shadow-md transition-shadow">
+                        <img src="${item.image}" class="w-16 h-16 rounded-xl object-cover">
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm dark:text-white">${item.title}</h4>
+                            <p class="text-primary font-bold text-xs">${item.price}</p>
+                            <div class="flex items-center gap-3 mt-1">
+                                <button onclick="updateQuantity(${item.id}, -1)" class="interactive w-6 h-6 border dark:border-gray-700 dark:text-white flex items-center justify-center rounded-full hover:bg-white dark:hover:bg-gray-800 hover:shadow-sm active:scale-90 transition-all">-</button>
+                                <span class="text-xs font-bold dark:text-white">${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)" class="interactive w-6 h-6 bg-primary text-white flex items-center justify-center rounded-full hover:bg-primary-hover hover:shadow-sm active:scale-90 transition-all">+</button>
+                            </div>
+                        </div>
+                        <button onclick="removeItem(${item.id})" class="interactive text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 p-2 rounded-full transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                `;
+            }).join('');
+            totalEl.innerText = `$${total.toFixed(2)}`;
+            lucide.createIcons();
+            
+            // Re-bind hover logic for newly generated elements
+            document.querySelectorAll('#cart-items .interactive').forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('cursor-hover'));
+            });
+        }
+
+        function toggleModal(id, open) {
+            const modal = document.getElementById(id);
+            if(open) {
+                modal.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    modal.classList.add('modal-open');
+                });
+                document.body.classList.add('modal-active');
+            } else {
+                modal.classList.remove('modal-open');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 800);
+                document.body.classList.remove('modal-active');
+            }
+        }
+
+        document.getElementById('contact-form').onsubmit = (e) => {
+            e.preventDefault();
+            alert('Your message has been sent successfully!');
+            e.target.reset();
+        };
+
+        document.getElementById('reservation-form').onsubmit = (e) => {
+            e.preventDefault();
+            alert('Reservation confirmed! Thank you.');
+            toggleModal('reservation-modal', false);
+            e.target.reset();
+        };
+    </script>
+</body>
+</html>
